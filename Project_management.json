@@ -1,0 +1,679 @@
+{
+  "name": "Project management",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI-enhanced project management",
+        "formDescription": "Leverage AI to optimize project planning and execution.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Please enter your CV",
+              "fieldType": "file",
+              "multipleFiles": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -120,
+        0
+      ],
+      "id": "1e4e67ad-00ab-4352-a93c-b21fa5b37620",
+      "name": "On form submission",
+      "webhookId": "e955037d-0987-4be8-a1bf-d506435900fe"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Please_enter_your_CV",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -140
+      ],
+      "id": "79f867e4-e88d-4f8e-b765-d5d4cf5f7c26",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "Please_enter_your_CV",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1ZuKk3HmlYnzI_U130E5Sf9owYFHB2o4I",
+          "mode": "list",
+          "cachedResultName": "uploaded CV",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1ZuKk3HmlYnzI_U130E5Sf9owYFHB2o4I"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        480,
+        120
+      ],
+      "id": "d6e6a13a-2b56-4025-852e-ddbf95dc7eaa",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "PKTPUPF7OuKWFFLh",
+          "name": "Google Drive account 180Degree tech"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5-chat-latest",
+          "mode": "list",
+          "cachedResultName": "GPT-5-CHAT-LATEST"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=you are a inteligant extractor that can extract information from cv file.\n\nExtract the following from the given CV:{{ $json.text }}\n\nthe name of the CV person and general Technical skills and Years of experience in number only and the suitable and best ONE Keyword that match this person. the contact info \"Gmail\"\n\n*** Always do it in this format ***\n\nReturn the result in JSON format as the following:\n1- Name:\n2- Technical skills:\n3- Years of experience:\n3- Suitable Task:\n4- Gmail:\n\n\n"
+            }
+          ]
+        },
+        "simplify": false,
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1100,
+        -20
+      ],
+      "id": "b4ef4e43-fbbc-4317-99de-45857e4471a5",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "cU9SUNZsMjuYwjZH",
+          "name": "OpenAI account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        860,
+        -20
+      ],
+      "id": "1f8f425d-fd3c-4889-a613-23941eb2c441",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "formTitle": "Projects Management ",
+        "formDescription": "I will manage your project with smart task allocation and scheduling ",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Please upload the project",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -100,
+        680
+      ],
+      "id": "11e63371-d993-46ce-bd92-83f3097a601b",
+      "name": "On form submission1",
+      "webhookId": "8f283655-1796-4956-85cd-cce4856cb1e2"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Please_upload_the_project",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        320,
+        560
+      ],
+      "id": "460f1e61-c096-4065-8a71-0d6e6cbdcadd",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=You are an AI project management assistant. Your role is to intelligently allocate tasks from a given project description and schedule them effectively.\n\nSteps to follow:\n\nTask Extraction: From the provided full project description, extract all actionable tasks.\n\nTask Prioritization: Assign each task a priority level: High, Medium, or Low.\n\nTask Deadlines: Estimate and assign a realistic deadline from {{ $now }} for each task based on dependencies and complexity. \n\nEmployer Matching:\n\nUse the Google Sheet tool CV_Extractor (contains employer names and their suitable tasks and Contact Mail).\nMatch each project task with the most suitable employer based on their qualifications and task alignment.\n\n\nTask Allocation Update:\nUse the Google Sheet tool Task_Allocation \nAppend the sheet with the recommended task assignments, including employer name, project name, task, priority, and deadline.\n\n\nOutput format: Provide the final structured allocation in JSON before updating the Task_Allocation sheet, with the following schema:\n\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        580,
+        560
+      ],
+      "id": "121a36c1-43d8-4949-b830-f21670501da0",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.text }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        680,
+        800
+      ],
+      "id": "2973781b-eca7-4f1d-abcb-321d241f24c4",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1_MSz3paBzvSVq4pzTj60I94NSLsyslGdTuCXrru0XSA",
+          "mode": "list",
+          "cachedResultName": "CV_Extractor",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MSz3paBzvSVq4pzTj60I94NSLsyslGdTuCXrru0XSA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MSz3paBzvSVq4pzTj60I94NSLsyslGdTuCXrru0XSA/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        820,
+        800
+      ],
+      "id": "ff2954d4-d894-4ca2-9033-888873321747",
+      "name": "CV_Extractor",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "23XoXssjCejvqUBI",
+          "name": "Google Sheets account 180Degree tech"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get raw text from AI output\nconst raw = $input.first().json.output || \"\";\n\n// Define the project name\nconst projectName = \"AI-Powered Deep Learning for Financial Forecasting\";\n\n// Store results\nlet results = [];\n\n// Split into person sections (starts with **1. Name** etc.)\nconst personSections = raw.split(/\\n\\*\\*\\d+\\.\\s*/).filter(s => s.trim());\n\nfor (const section of personSections) {\n  // Extract person name (first bold line)\n  const nameMatch = section.match(/^([^\\n*]+)\\*\\*/);\n  const personName = nameMatch ? nameMatch[1].trim() : \"Unknown\";\n\n  // Extract email (handles **Contact Mail:** ... )\n  const emailMatch = section.match(/Contact Mail:\\*\\*\\s*([^\\s]+)/i);\n  const email = emailMatch ? emailMatch[1].trim() : \"N/A\";\n\n  // Split into lines\n  const lines = section.split(\"\\n\");\n\n  let currentTask = null;\n  let priority = null;\n  let deadline = null;\n\n  for (let line of lines) {\n    line = line.trim();\n\n    // Detect a new Task\n    const taskMatch = line.match(/^\\-\\s*\\*\\*Task\\s*\\d+:\\*\\*\\s*(.+)/i);\n    if (taskMatch) {\n      // If there was a previous task, push it first\n      if (currentTask) {\n        results.push({\n          \"Assigned To\": personName,\n          \"Contact Gmail\": email,\n          \"Project Name\": projectName,\n          \"Task\": currentTask,\n          \"Priority\": priority || \"N/A\",\n          \"Deadline\": deadline || \"N/A\"\n        });\n      }\n\n      // Start a new task\n      currentTask = taskMatch[1].trim();\n      priority = null;\n      deadline = null;\n    }\n\n    // Detect Priority\n    const priorityMatch = line.match(/Priority:\\*\\*\\s*(\\w+)/i);\n    if (priorityMatch) {\n      priority = priorityMatch[1].trim();\n    }\n\n    // Detect Deadline\n    const deadlineMatch = line.match(/Deadline:\\*\\*\\s*([\\d-]+)/i);\n    if (deadlineMatch) {\n      deadline = deadlineMatch[1].trim();\n    }\n  }\n\n  // Push last task if exists\n  if (currentTask) {\n    results.push({\n      \"Assigned To\": personName,\n      \"Contact Gmail\": email,\n      \"Project Name\": projectName,\n      \"Task\": currentTask,\n      \"Priority\": priority || \"N/A\",\n      \"Deadline\": deadline || \"N/A\"\n    });\n  }\n}\n\n// Always return something\nif (results.length === 0) {\n  results.push({\n    \"Assigned To\": \"N/A\",\n    \"Contact Gmail\": \"N/A\",\n    \"Project Name\": projectName,\n    \"Task\": \"No data parsed\",\n    \"Priority\": \"N/A\",\n    \"Deadline\": \"N/A\"\n  });\n}\n\nreturn results.map(r => ({ json: r }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        560
+      ],
+      "id": "e4becd39-d563-4933-a5fe-9937997bd6cd",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1COPol340aNhs_lZJD6L1RK4zpAxXcr1tIny71XUWaTw",
+          "mode": "list",
+          "cachedResultName": "Task_Allocation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1COPol340aNhs_lZJD6L1RK4zpAxXcr1tIny71XUWaTw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1COPol340aNhs_lZJD6L1RK4zpAxXcr1tIny71XUWaTw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Assigned To": "={{ $json['Assigned To'] }}",
+            "Project Name": "={{ $json['Project Name'] }}",
+            "Task": "={{ $json.Task }}",
+            "Priority": "={{ $json.Priority }}",
+            "Deadline": "={{ $json.Deadline }}"
+          },
+          "matchingColumns": [
+            "Assigned To"
+          ],
+          "schema": [
+            {
+              "id": "Assigned To",
+              "displayName": "Assigned To",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Project Name",
+              "displayName": "Project Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Task",
+              "displayName": "Task",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Deadline",
+              "displayName": "Deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1340,
+        560
+      ],
+      "id": "2ebbf106-e4d0-4dc5-a7a2-e4b4ceeead13",
+      "name": "Task_Allocation",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "23XoXssjCejvqUBI",
+          "name": "Google Sheets account 180Degree tech"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        800
+      ],
+      "id": "c535de0c-0200-4b81-b591-54efe800a19a",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "cU9SUNZsMjuYwjZH",
+          "name": "OpenAI account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "fhesham675@gmail.com",
+        "toEmail": "={{ $json['Contact Gmail'] }}",
+        "subject": "New Task",
+        "html": "=Dear {{ $json['Assigned To'] }},  \n\nYou have been assigned the following task in the project {{ $json['Project Name'] }}\n\nTask: {{ $json.Task }}\nDeadline: {{ $json.Deadline }}\nPriority:{{ $json.Priority }}\n\nPlease complete the task on time so we stay on track with the project.  \n\n\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1360,
+        760
+      ],
+      "id": "0fbf9ac5-ca03-40d8-8da0-8617be2cfa2c",
+      "name": "Send Email",
+      "webhookId": "06874c2e-a837-4563-b179-c854f29d8078"
+    },
+    {
+      "parameters": {
+        "content": "## CV Info Extractor & Uploading to Google Drive\n### Extract: \n###  1- Name & Contact Info\n###  2- Technical Skills\n###  3- Years of Experience\n###  4- Suitable Task for each Employee",
+        "height": 520,
+        "width": 1920
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -260,
+        -220
+      ],
+      "typeVersion": 1,
+      "id": "7de1f127-e3b4-4b3a-b55f-385b2e374c28",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1_MSz3paBzvSVq4pzTj60I94NSLsyslGdTuCXrru0XSA",
+          "mode": "list",
+          "cachedResultName": "CV_Extractor",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MSz3paBzvSVq4pzTj60I94NSLsyslGdTuCXrru0XSA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MSz3paBzvSVq4pzTj60I94NSLsyslGdTuCXrru0XSA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name ": "={{ $json.choices[0].message.content.Name }}",
+            "Suitable Task": "={{ $json.choices[0].message.content['Suitable Task'] }}",
+            "Years of experience": "={{ $json.choices[0].message.content['Years of experience'] }}",
+            "Technical skills": "={{ $json.choices[0].message.content['Technical skills'] }}",
+            "Contact Mail": "={{ $json.choices[0].message.content.Gmail }}"
+          },
+          "matchingColumns": [
+            "Name "
+          ],
+          "schema": [
+            {
+              "id": "Name ",
+              "displayName": "Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Technical skills",
+              "displayName": "Technical skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Years of experience",
+              "displayName": "Years of experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Suitable Task",
+              "displayName": "Suitable Task",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Contact Mail",
+              "displayName": "Contact Mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1460,
+        -20
+      ],
+      "id": "1c1b2837-c0e1-4e9a-aab5-f5f463726eec",
+      "name": "CV_Extractor1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "23XoXssjCejvqUBI",
+          "name": "Google Sheets account 180Degree tech"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Upload Project PDF & Task Allocation \n### After understanding the project requirements\n###     Setting Deadline for Each Task\n###     Prioritize them according to their importance\n###     Allocate Task for Perfect Employer\n###     Sending Email for Each Employee Based on Selected Task\n",
+        "height": 580,
+        "width": 1940,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -260,
+        420
+      ],
+      "typeVersion": 1,
+      "id": "5e016f36-9d46-4875-b8ad-57397fd78d62",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "CV_Extractor1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CV_Extractor": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Task_Allocation",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task_Allocation": {
+      "main": [
+        []
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7c6b1b51-10a7-4d22-9083-390bd62964f5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3ba549552f1fed19cfbb67a5eef1a72e6f4eb0d25b800ae45c7d62cfb406c133"
+  },
+  "id": "eHO2e4uw7Jc8l9jt",
+  "tags": []
+}
